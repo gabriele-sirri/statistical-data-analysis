@@ -41,11 +41,11 @@ Discuss in pairs, then we compare:
 
 # Solutions of Lab 1 (15 minutes)
 
-The solutions are in the `solutions` branch: [`solutions/lab1/`](../../solutions/lab1), from today.
+The solutions are in the `solutions` branch: [`solutions/lab1/`](../solutions/lab1), from today.
 
-- **[A](../../solutions/lab1/ex_A_solution.ipynb)**: the Gaussian fit and the **ranges** of a parameter and of an observable (A1, A3)
-- **[B](../../solutions/lab1/ex_B_solution.ipynb)**: the **binned** Breit–Wigner fit and the central limit theorem (B1, B2)
-- **[C](../../solutions/lab1/ex_C_solution.ipynb)**: **extended** and **shape-only** fits, and the number of free parameters (C1, C2)
+- **[A](../solutions/lab1/ex_A_solution.ipynb)**: the Gaussian fit and the **ranges** of a parameter and of an observable (A1, A3)
+- **[B](../solutions/lab1/ex_B_solution.ipynb)**: the **binned** Breit–Wigner fit and the central limit theorem (B1, B2)
+- **[C](../solutions/lab1/ex_C_solution.ipynb)**: **extended** and **shape-only** fits, and the number of free parameters (C1, C2)
 
 ---
 
@@ -212,7 +212,7 @@ $$-2\ln\frac{L(\mu)}{L(\hat\mu)} \;\sim\; \chi^2_1$$
 | 90% | 1.36 | 2.71 |
 | 95 % | 1.92 | 3.84 |
 
-The interval is where the NLL curve $ -\ln L $ is below the minimum **+ 0.5**.
+The interval is where the NLL curve $-\ln L$ is below the minimum **+ the value of the table** (0.5 for 68 %).
 It need not be symmetric: this is the **MINOS interval** (see the figure of Talk A).
 
 ---
@@ -221,10 +221,10 @@ It need not be symmetric: this is the **MINOS interval** (see the figure of Talk
 
 A model has **parameters of interest** $\mu$ and **nuisance parameters** $\theta$ (background rate, resolution, efficiency…).
 
-Two ways to draw the likelihood in $\mu$:
+Two ways to scan the likelihood in $\mu$:
 
 - **Slice**: fix $\theta$ at its best-fit value → too optimistic, ignores uncertainty
-- **Profile**: for every $\mu$, re-fit $\theta$ → correct frequentist coverage.
+- **Profile**: for every $\mu$, re-fit $\theta$ → correct frequentist coverage via the **profile likelihood ratio**:
 
 $$\lambda(\mu)=\frac{L\big(\mu,\hat{\hat\theta}(\mu)\big)}{L(\hat\mu,\hat\theta)}, \qquad q(\mu) = -2\ln\lambda(\mu)$$
 
@@ -342,6 +342,7 @@ The pull is **one number per toy**: we need many toys to see its distribution.
 ![w:760](img/pull_33_vs_5.png)
 
 Toys that fail to converge are not "missing": they are information about the model.
+
 ---
 
 # A note: residuals are not pulls
@@ -411,4 +412,4 @@ Ask for help early. I walk around.
 2. We look at the solutions of all three at the beginning of Lab 3
 3. Read Cowan, Cranmer, Gross, Vitells, *Asymptotic formulae for likelihood-based tests of new physics* ([arXiv:1007.1727](https://arxiv.org/abs/1007.1727)), Sections 1–2
 
-**Next time:** constraints and auxiliary measurements, RooStats, correlated systematics (a real problem: OPERA).
+**Next time:** constraints and auxiliary measurements, RooStats, correlated systematics.
