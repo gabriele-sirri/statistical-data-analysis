@@ -62,8 +62,8 @@ Goal: clear the open questions before moving from counting models to shape model
 | 9:35 | Talk A: a shape model with a signal and a control region |
 | 10:00 | Hands-on A: the analytic model in RooFit |
 | 10:35 | **Break (10 min)** |
-| 10:45 | Talk B: from the model to a result. Hands-on B: run the calculators |
-| 11:10 | Talk C: from formulas to histograms, HistFactory |
+| 10:45 | Talk B: intervals, significance and limits. Hands-on B: run the calculators |
+| 11:10 | Talk C: HistFactory, the likelihood from histograms |
 | 11:35 | Hands-on C (1): templates and the HistFactory model |
 | 12:05 | **Break (10 min)** |
 | 12:15 | Hands-on C (2): RooFit against HistFactory |
@@ -78,7 +78,7 @@ Goal: clear the open questions before moving from counting models to shape model
 
 ---
 
-# From counts to distributions
+# Extended likelihood and constraints
 
 In Lab 3 the data were **counts**. Today each event has a measured invariant mass $m$: the model predicts the **number of events** and their **distribution in $m$**:
 
@@ -211,7 +211,7 @@ Cell A.6 prints $\hat\mu$, $\hat k_b$, $\hat\epsilon$, $\hat\lambda$ with their 
 
 <!-- _class: lead -->
 # Talk B
-## From the model to a result
+## Intervals, significance and limits
 
 ---
 
@@ -281,7 +281,7 @@ Notebook, **Part B**: one cell, already written. Run it (about a minute), read t
 
 <!-- _class: lead -->
 # Talk C
-## From formulas to histograms: HistFactory
+## HistFactory: the likelihood from histograms
 
 ---
 
@@ -318,9 +318,40 @@ Today the histograms (**templates**) are extracted from the analytic model: an i
 
 ---
 
+# The binned likelihood
+
+| Full model | Binned model |
+|---|---|
+| events $i$, marks $m_i$ | bins $b$, one histogram per **channel** $c$ |
+| $\text{Pois}(n\,\vert\,\nu)\prod_i f(m_i)$ | $\prod_{c,b}\text{Pois}(n_{cb}\,\vert\,\nu_{cb})$ |
+| $\nu f=\sum_k \nu_k f_k$ (components) | $\nu_{cb}=\sum_{s}\nu_{scb}$ (**samples**) |
+| $f_k(m)$ analytic | $\nu^0_{scb}$: **template histogram** |
+| parameters $\theta$ | free $\vec\phi$, constrained $\vec\alpha$, $\vec\gamma$ |
+| constraint $c_j(a_j\vert\theta_j)$ | Gaussian ($\alpha$), Poisson ($\gamma$) |
+
+$$L=\prod_{c,b}\text{Pois}(n_{cb}\,|\,\nu_{cb})\prod_p c_p(a_p\,|\,\alpha_p),\qquad
+\nu_{scb}=\gamma_{cb}\,\phi_s\,\eta_s(\vec\alpha)\,\sigma_{scb}(\vec\alpha),\quad \sigma_{scb}(0)=\nu^0_{scb}$$
+
+---
+
+# The modifiers of our model
+
+| Symbol | HistFactory | Effect | Constraint | Part A |
+|---|---|---|---|---|
+| $\phi_s$ | `NormFactor` | free scale factor | none | `mu` on the signal; `kb` on the background |
+| $\eta_s(\alpha)$ | `OverallSys` | normalisation, between $1\pm\delta$ | Gaussian | $\epsilon$ → `eff` |
+| $\sigma_{scb}(\alpha)$ | `HistoSys` | shape, between down/up templates | Gaussian | $\lambda$ → `shape` |
+| $\gamma_{cb}$ | `StatError` | finite MC statistics, per bin | Poisson | none (optional) |
+
+- Same name in two channels = **same parameter**: `kb` in SR and CR is the control region
+- The CR is a channel with **one bin**: template $\tau N_b$, data $n_{\rm CR}$
+- The constraints are built by HistFactory: `alpha_eff`, `alpha_shape`
+
+---
+
 <!-- _class: tight -->
 
-# From physical to standardised nuisance parameters
+# Standardised nuisance parameters
 
 In Part A: $\epsilon$ with $\text{Gauss}(a_\epsilon\,|\,\epsilon,\sigma_\epsilon)$. Change the coordinate around the nominal values $\epsilon_0=1$, $\lambda_0=-0.030$ (the values of $a_\epsilon$, $a_\lambda$):
 
@@ -337,63 +368,18 @@ Multiplicative for a rate, additive for the slope. Each constraint becomes $\tex
 
 ---
 
-# From a continuous variation to templates
-
-In Part A the slope varies **continuously**: $f_b(m\,|\,\lambda)\propto e^{\lambda m}$, for any $\lambda$.
-HistFactory has only histograms: three templates of the background, at
-
-$$\lambda=\lambda_0+\sigma_\lambda\,\alpha_{\rm shape},\qquad \alpha_{\rm shape}=0\ \text{(nominal)},\ +1\ \text{(up)},\ -1\ \text{(down)}$$
-
-Between them it **interpolates** bin by bin; beyond $\pm1$ it extrapolates.
-
-- RooFit: the exact dependence on $\lambda$. HistFactory: an approximation, good near $\alpha=0$, worse for $|\alpha|>1$
-- Templates from the model: `generateBinned(..., ExpectedData(True))` at $\alpha=0,\pm1$ (C.1). From a simulation: reweight the same events in one loop, `RDataFrame.Vary` ([ROOT Team course](../../third_party/root-cpp-course-roofit/README.md))
-- This is one reason why the comparison in C.4 is not exact
-
----
-
 <!-- _class: tight -->
 
-# Rate or shape: two modifiers
+# Up and down templates
 
-![h:200](img/lab4_modifiers.png)
+In Part A the slope varies **continuously**: $f_b(m\,|\,\lambda)\propto e^{\lambda m}$. HistFactory has only histograms: three templates of the background, at $\alpha_{\rm shape}=0$ (nominal) and $\pm1$ (up, down), that is $\lambda=\lambda_0+\sigma_\lambda\,\alpha_{\rm shape}$. Between them it **interpolates** bin by bin; beyond $\pm1$ it extrapolates.
 
-| | `OverallSys` | `HistoSys` |
-|---|---|---|
-| changes | the normalisation | the content of each bin (shape, and possibly rate) |
-| input | two numbers: $1\pm0.10$ | two histograms: down and up |
-| today | efficiency $\epsilon$ on the signal | slope $\lambda$ of the background, same total |
+![h:170](img/lab4_modifiers.png)
 
----
-
-# From the full model to the binned model
-
-| Full model | Binned model |
-|---|---|
-| events $i$, marks $m_i$ | bins $b$, one histogram per **channel** $c$ |
-| $\text{Pois}(n\,\vert\,\nu)\prod_i f(m_i)$ | $\prod_{c,b}\text{Pois}(n_{cb}\,\vert\,\nu_{cb})$ |
-| $\nu f=\sum_k \nu_k f_k$ (components) | $\nu_{cb}=\sum_{s}\nu_{scb}$ (**samples**) |
-| $f_k(m)$ analytic | $\nu^0_{scb}$: **template histogram** |
-| parameters $\theta$ | free $\vec\phi$, constrained $\vec\alpha$, $\vec\gamma$ |
-| constraint $c_j(a_j\vert\theta_j)$ | Gaussian ($\alpha$), Poisson ($\gamma$) |
-
-$$L=\prod_{c,b}\text{Pois}(n_{cb}\,|\,\nu_{cb})\prod_p c_p(a_p\,|\,\alpha_p),\qquad
-\nu_{scb}=\gamma_{cb}\,\phi_s\,\eta_s(\vec\alpha)\,\sigma_{scb}(\vec\alpha),\quad \sigma_{scb}(0)=\nu^0_{scb}$$
-
----
-
-# Reading $\nu_{scb}$: the modifiers of our model
-
-| Symbol | HistFactory | Effect | Constraint | Part A |
-|---|---|---|---|---|
-| $\phi_s$ | `NormFactor` | free scale factor | none | `mu` on the signal; `kb` on the background |
-| $\eta_s(\alpha)$ | `OverallSys` | normalisation, between $1\pm\delta$ | Gaussian | $\epsilon$ → `eff` |
-| $\sigma_{scb}(\alpha)$ | `HistoSys` | shape, between down/up templates | Gaussian | $\lambda$ → `shape` |
-| $\gamma_{cb}$ | `StatError` | finite MC statistics, per bin | Poisson | none (optional) |
-
-- Same name in two channels = **same parameter**: `kb` in SR and CR is the control region
-- The CR is a channel with **one bin**: template $\tau N_b$, data $n_{\rm CR}$
-- The constraints are built by HistFactory: `alpha_eff`, `alpha_shape`
+- `OverallSys` ($\epsilon$): two numbers, $1\pm0.10$; it changes only the normalisation
+- `HistoSys` ($\lambda$): two histograms, down and up; it changes the content of each bin, same total
+- RooFit: the exact dependence on $\lambda$. HistFactory: an approximation, good near $\alpha=0$. One reason why the comparison in C.4 is not exact
+- Templates from the model: `generateBinned(..., ExpectedData(True))` at $\alpha=0,\pm1$ (C.1). From a simulation: reweight the same events in one loop, `RDataFrame.Vary` ([ROOT Team course](../../third_party/root-cpp-course-roofit/README.md))
 
 ---
 
