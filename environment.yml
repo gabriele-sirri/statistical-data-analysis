@@ -3,7 +3,7 @@ channels:
   - conda-forge
 dependencies:
   - python
-  - root            # PyROOT, RooFit, RooStats, TMVA
+  - root=6.40       # PyROOT, RooFit, RooStats, TMVA; Lab 4 verified with 6.40.04
   - cxx-compiler    # C++ macros / ACLiC
   - jupyterlab
   - ipykernel

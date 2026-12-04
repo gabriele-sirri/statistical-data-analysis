@@ -26,7 +26,7 @@ G. Sirri · Hands-on sessions, 9:00–13:00
 | **1** | Data model, RooFit, fits | **2 of 3** notebooks (A, B, C) |
 | **2** | Likelihood, MINUIT, toys, nuisance parameters | **2 of 3** notebooks |
 | **3** | Systematics, RooStats, correlated uncertainties | **2 of 3** notebooks |
-| **4** | HistFactory, RDataFrame `Vary`, TMVA | **both** notebooks (A, B) |
+| **4** | HistFactory, binned models, CL$_s$ | **A1** (A2 and B optional) |
 
 - Labs are **two weeks apart**: finish your notebooks between labs
 - You choose which 2 of the 3 to submit. We work on **all** of them in class, and solutions are published for all
@@ -273,7 +273,7 @@ $$-\ln L = \sum_j \big[\nu_j(\theta) - n_j \ln \nu_j(\theta)\big]$$
 
 # Exercise B (≈ 55 min)
 
-**B1. LHCb $B^0_s$ mass** — file [`examples/lhcb-b0-ppbar/data/b0_invariant_mass.root`](../../examples/lhcb-b0-ppbar/data/b0_invariant_mass.root).
+**B1. LHCb $B^0_s$ mass** — file [`gallery/data/lhcb-b0_invariant_mass.root`](../../gallery/data/lhcb-b0_invariant_mass.root).
 Import the histogram as a `RooDataHist`. Fit a Breit–Wigner. Add a Gaussian
 resolution and compare the result with the PDG mass.
 
@@ -383,7 +383,7 @@ h  = df.Histo1D(("h", ";m;events", 100, 100, 150), "m")
 
 # Exercise C (≈ 35 min)
 
-**C1. Extended fit, signal + background** — [`examples/lhcb-b0-ppbar/data/rarest_b0_decay.dat`](../../examples/lhcb-b0-ppbar/data/rarest_b0_decay.dat)
+**C1. Extended fit, signal + background** — [`gallery/data/lhcb-b0_rarest_decay.dat`](../../gallery/data/lhcb-b0_rarest_decay.dat)
 Gaussian signal + exponential background, extended ML.
 Report $\nu_s$, $\nu_b$ with errors. Plot with the components and the pulls.
 
